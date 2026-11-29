@@ -6,8 +6,8 @@
 catalog is derived from it by `tools/generate_catalog.py`, and exists only to give the
 [`spyre-bench`][engine] engine the shape it needs in order to add what those files cannot express:
 
-- **what runs tonight** — a named `Selection` (`smoke`, `nightly-f1`, `perf-core`, `weekly-full`)
-  instead of a command line full of `MODELS=`/`TPS=` filters;
+- **what runs tonight** — a named `Selection` (`smoke`, `nightly-f1`, `perf-core`, `weekly-full`,
+  `startup-ga`) instead of a command line full of `MODELS=`/`TPS=` filters;
 - **which stored series a case belongs to** — an `identity` block reproducing the id the ClickHouse
   ingest already derives, so a trend line survives a refactor;
 - **reuse, cost and verdicts** — a tier and a card count the planner can act on.
@@ -33,20 +33,41 @@ The only field a config needs beyond what it already had is `tier:` (`sanity`, `
 | endpoint, requests, concurrency, shapes | the config's `parameters` |
 | dataset | the config's `dataset-path` variable, resolved through `.github/cache_config/artifactory_datasets.yaml` to the file a shared Asset declares |
 | identity | the test name, parsed by `spyre_clickhouse_ingest.vllm`'s own code |
+| the `startup/` case | the System, once it exists — see [`startup/` is the exception](#startup-is-the-exception) |
 
 `make bench-check-catalog` fails if this directory is stale against the configs, and runs on every
 PR — so the generated files cannot drift from their source.
 
 ## Nothing here runs a benchmark
 
-`.github/scripts/run_vllm_benchmarks.py` is still the only executor. Every generated case invokes
-it through one Make target:
+`.github/scripts/run_vllm_benchmarks.py` is still the only executor of the vLLM benchmarks. Every
+generated case for them invokes it through one Make target:
 
 ```yaml
 command: [make, bench-case, "CASE={case}", "BENCH_TYPES=serve", "RESULTS_DIR={raw_dir}"]
 ```
 
 So the runner's path is written down in exactly one place (`mk/bench.mk`), not in twenty files.
+
+## `startup/` is the exception
+
+A cold-start measurement has no config in `vllm-benchmarks/` and no `run.command`. It is the engine's
+own `llm/startup` runner that performs it, and that is deliberate: the runner starts the server twice
+in one invocation — once with every compile cache off, then once on the cache that start just filled
+— so the warm number sits on a cache of known contents. Split across two runs it would not.
+
+Consequences worth knowing before editing anything here:
+
+- These cases are generated from `systems.yaml`, not from the configs: one per System, at the
+  cheapest tier that System already runs at. Adding a model to a config adds its startup case too.
+- They carry `identity: {mode: engine}`, so the engine derives the id rather than reproducing the
+  ingest's. `make bench-check-ids` exempts them by `mode` and says how many it exempted.
+- `startup` is **not** in `default_suites`, and `perf-core` and `weekly-full` name their suites
+  explicitly. Both are load-bearing: a named `Selection` goes straight to its selector, where an
+  absent `suites` matches *every* suite — so without the explicit lists these 17 cold compiles
+  would join both sets. `make bench-list` is the check: those two must not grow.
+- Nothing schedules them yet. Run them with `BENCH_SELECTION=startup-ga`; a cadence waits on a
+  measured cost (see the Overview's "Compile and startup time" gap).
 
 ## Case names are load-bearing
 

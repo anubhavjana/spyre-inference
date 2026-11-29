@@ -27,6 +27,10 @@ recomputes each id two ways and refuses to agree quietly:
 A case the configs do not define is reported too: its command would fail at run time with
 `--tests` finding no entry, which is better caught here.
 
+Engine-identity cases are exempt from both checks. The `startup/` cases run through the engine's
+own `llm/startup` runner, so they name no config and have no `--tests` to match, and the ingest
+derives no id for them. They are counted so the exemption stays visible.
+
     python3 benchmarks/tools/check_identity_ids.py [--catalog benchmarks] [--configs-dir DIR]
 """
 
@@ -73,7 +77,8 @@ def ingest_ids(names: set[str], component: str) -> dict[str, str]:
     return out
 
 
-def catalog_ids(bench: str, catalog: Path, central: str) -> dict[str, str]:
+def catalog_rows(bench: str, catalog: Path, central: str) -> dict[str, dict]:
+    """The engine's `ids` row per case, which carries the `mode` the Benchmark declared."""
     cmd = [bench, "ids", "--catalog", str(catalog), "--json"]
     if central:
         cmd += ["--central", central]
@@ -81,7 +86,7 @@ def catalog_ids(bench: str, catalog: Path, central: str) -> dict[str, str]:
     if done.returncode != 0:
         print(done.stdout + done.stderr, file=sys.stderr)
         raise SystemExit(f"spyre-bench ids failed with exit {done.returncode}")
-    return {r["case"]: r.get("benchmark_id", "") for r in json.loads(done.stdout)}
+    return {r["case"]: r for r in json.loads(done.stdout)}
 
 
 def shared_catalog(bench: str) -> str:
@@ -99,7 +104,10 @@ def main() -> int:
     a = ap.parse_args()
 
     central = a.central or shared_catalog(a.bench)
-    cases = catalog_ids(a.bench, a.catalog, central)
+    rows = catalog_rows(a.bench, a.catalog, central)
+    # Only ingest-identity cases are checked; see the exemption in the module docstring.
+    cases = {c: r.get("benchmark_id", "") for c, r in rows.items() if r.get("mode") != "engine"}
+    engine_only = sorted(c for c, r in rows.items() if r.get("mode") == "engine")
     names = config_test_names(a.configs_dir)
     expected = ingest_ids(names, a.component)
 
@@ -118,14 +126,15 @@ def main() -> int:
     for case, got, want in bad:
         print(f"MISMATCH   {case}\n  catalog {got}\n  ingest  {want}")
 
-    unclaimed = sorted(n for n in names if n.lower() not in cases)
+    # Against every case, so an exempt one still claims any config that happens to name it.
+    unclaimed = sorted(n for n in names if n.lower() not in rows)
     for name in unclaimed:
         print(f"note: config test {name} has no catalog case, so no Selection can schedule it")
 
     print(
         f"{'FAIL' if bad or missing else 'PASS'}: {len(cases)} cases checked, "
         f"{len(bad)} mismatched, {len(missing)} without a config, "
-        f"{len(unclaimed)} unclaimed configs"
+        f"{len(unclaimed)} unclaimed configs, {len(engine_only)} engine-identity cases exempt"
     )
     return 2 if bad or missing else 0
 
