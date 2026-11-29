@@ -31,6 +31,14 @@ kind: Suite
 metadata: {name: multimodal, description: image-and-text serving}
 spec: {type: perf, pr_selectable: true}
 ---
+# Absent from default_suites above, and every broad Selection names its suites: a named Selection
+# goes straight to its selector, where an absent `suites` matches every suite. Without both, this
+# suite would add a cold compile per System to perf-core and weekly-full.
+apiVersion: bench/v1alpha1
+kind: Suite
+metadata: {name: startup, description: "cold and warm server start, one case per System"}
+spec: {type: perf, pr_selectable: false}
+---
 # The Selections the scheduled legs name. Cadence is not declared here: a Selection says what to
 # run, and the job that invokes it says when (its `purpose` is recorded on the rows).
 apiVersion: bench/v1alpha1
@@ -48,12 +56,19 @@ spec:
 ---
 apiVersion: bench/v1alpha1
 kind: Selection
-metadata: {name: perf-core, description: the default perf set across every suite}
+metadata: {name: perf-core, description: the default perf set across every benchmark suite}
 spec:
-  selector: {types: [perf], groupings: {tier: {at_most: core}}}
+  selector: {types: [perf], suites: [decoder, pooling, multimodal], groupings: {tier: {at_most: core}}}
 ---
 apiVersion: bench/v1alpha1
 kind: Selection
 metadata: {name: weekly-full, description: "every declared case, including the quantized, MoE, pooling and image ones"}
 spec:
-  selector: {types: [perf], groupings: {tier: {at_most: extended}}}
+  selector: {types: [perf], suites: [decoder, pooling, multimodal], groupings: {tier: {at_most: extended}}}
+---
+# Names `suites` explicitly, which is the only way to reach a suite outside default_suites.
+apiVersion: bench/v1alpha1
+kind: Selection
+metadata: {name: startup-ga, description: "cold and warm start time for every System in the catalog"}
+spec:
+  selector: {types: [perf], suites: [startup], groupings: {tier: {at_most: extended}}}
