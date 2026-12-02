@@ -485,6 +485,48 @@ def _make_sampler() -> ContainerSampler:
         return _Noop()  # type: ignore[return-value]
 
 
+# The two shapes torch-spyre logs; its parse_model_ops_logs.py owns these patterns.
+FALLBACK_OP = re.compile(r"FallbackWarning:\s+(aten\.[\w.]+)\s+is falling back")
+FALLBACK_CAST = re.compile(
+    r"FallbackWarning:\s+conversion from\s+(torch\.\w+)\s+to\s+(torch\.\w+)\s+is falling back"
+)
+
+
+def scan_fallbacks(log_text: str) -> dict:
+    """Ops torch-spyre ran on the CPU instead of the device, which moves both the
+    numbers a benchmark reports and the time it took to get them."""
+    casts = {f"{src}->{dst}" for src, dst in FALLBACK_CAST.findall(log_text)}
+    return {
+        "count": log_text.count("FallbackWarning"),
+        "ops": sorted(set(FALLBACK_OP.findall(log_text)) | casts),
+    }
+
+
+def add_fallbacks(test_name: str, results_dir: Path, log_path: Path) -> str | None:
+    """Record a run's CPU fallbacks beside its result. Returns the failure text
+    when BENCH_FAIL_ON_FALLBACK=1 asks for a contaminated run to fail."""
+    if not log_path.exists():
+        return None
+    found = scan_fallbacks(log_path.read_text(errors="replace"))
+    result_file = results_dir / f"{test_name}.json"
+    try:
+        data = json.loads(result_file.read_text())
+        data["spyre_fallbacks"] = found
+        result_file.write_text(json.dumps(data, indent=2))
+    except (OSError, ValueError) as e:
+        log.warning("Could not add spyre_fallbacks to %s: %s", result_file.name, e)
+    if not found["count"]:
+        return None
+    summary = (
+        f"{test_name}: {found['count']} CPU fallback warning(s) in {log_path.name}: "
+        f"{', '.join(found['ops']) or 'see the log'}"
+    )
+    if os.environ.get("BENCH_FAIL_ON_FALLBACK") == "1":
+        return summary
+    log.warning("%s", summary)
+    return None
+
+
 def run_benchmark(
     bench_type: str,
     test_name: str,
@@ -527,6 +569,9 @@ def run_benchmark(
 
     if result.returncode != 0:
         return _bench_failure(test_name, result)
+    failure = add_fallbacks(test_name, results_dir, log_file)
+    if failure:
+        return failure
     log.info("Test %s passed", test_name)
     return None
 
@@ -844,6 +889,9 @@ def run_serve_benchmark(
         # The benchmark itself succeeded.
         log.warning("Could not add server_startup_sec to %s: %s", result_file.name, e)
 
+    failure = add_fallbacks(test_name, results_dir, server_log)
+    if failure:
+        return failure
     log.info("Serve test %s passed (server startup %.1fs)", test_name, server_startup_sec)
     return None
 
