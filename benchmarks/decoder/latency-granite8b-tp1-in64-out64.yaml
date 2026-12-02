@@ -13,6 +13,9 @@ spec:
     type: llm/latency
     shape: {batch_size: 1, input_len: 64, output_len: 64}
     load: {executor: iterations, iterations: 2, warmup_iterations: 1}
+  context:
+    length_mode: fixed
+    token_basis: tokenizer
   run:
     cache: warm
     command: [make, bench-case, "CASE={case}", "BENCH_TYPES=latency", "RESULTS_DIR={raw_repeat_dir}"]
