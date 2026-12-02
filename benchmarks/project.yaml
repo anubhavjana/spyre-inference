@@ -57,3 +57,21 @@ kind: Selection
 metadata: {name: weekly-full, description: "every declared case, including the quantized, MoE, pooling and image ones"}
 spec:
   selector: {types: [perf], groupings: {tier: {at_most: extended}}}
+---
+# Named, not selected: nothing separates this shape from the other extended cases.
+apiVersion: bench/v1alpha1
+kind: Selection
+metadata: {name: parity-serving, description: "the long-context TP4 serving cases the parity work replays"}
+spec:
+  cases:
+    - serve_granite41-8b_tp4_aiops
+    - serve_granite42-8b-fp8_tp4_aiops
+    - serve_llama31-8b_tp4_aiops
+    - serve_ministral3-14b_tp4_aiops
+    - serve_ministral3-14b_tp4_vision
+    - serve_mistral-small32-24b_tp4_aiops
+    - serve_mistral-small32-24b_tp4_vision
+    - serve_gemma4-26b-a4b_tp4_aiops
+    - serve_gemma4-26b-a4b_tp4_vision
+    - serve_gemma4-26b-a4b-it_tp4_aiops
+    - serve_gemma4-26b-a4b-it_tp4_vision

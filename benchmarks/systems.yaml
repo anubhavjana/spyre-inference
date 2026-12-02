@@ -62,6 +62,11 @@ spec: {type: llm/vllm, backend: spyre, token: granite41-8b, model: granite-4.1-8
 ---
 apiVersion: bench/v1alpha1
 kind: System
+metadata: {name: granite-4.2-8b-fp8-tp4}
+spec: {type: llm/vllm, backend: spyre, token: granite42-8b-fp8, model: granite-4.2-8b-fp8, precision: fp8, tp: 4}
+---
+apiVersion: bench/v1alpha1
+kind: System
 metadata: {name: granite-embedding-125m-english-tp1}
 spec: {type: llm/vllm, backend: spyre, token: granite-embedding-125m-english, model: granite-embedding-125m-english, precision: fp16, tp: 1}
 ---
@@ -72,6 +77,11 @@ spec: {type: llm/vllm, backend: spyre, token: granite-embedding-278m-multilingua
 ---
 apiVersion: bench/v1alpha1
 kind: System
+metadata: {name: llama-3.1-8b-instruct-tp4}
+spec: {type: llm/vllm, backend: spyre, token: llama31-8b, model: llama-3.1-8b-instruct, precision: fp16, tp: 4}
+---
+apiVersion: bench/v1alpha1
+kind: System
 metadata: {name: micro-g3.3-8b-instruct-1b-tp1}
 spec: {type: llm/vllm, backend: spyre, token: granite8b, model: micro-g3.3-8b-instruct-1b, precision: fp16, tp: 1}
 ---
@@ -79,6 +89,11 @@ apiVersion: bench/v1alpha1
 kind: System
 metadata: {name: ministral-3-14b-instruct-bf16-tp4}
 spec: {type: llm/vllm, backend: spyre, token: ministral3-14b, model: ministral-3-14b-instruct-bf16, precision: fp16, tp: 4}
+---
+apiVersion: bench/v1alpha1
+kind: System
+metadata: {name: mistral-small-3.2-24b-instruct-tp4}
+spec: {type: llm/vllm, backend: spyre, token: mistral-small32-24b, model: mistral-small-3.2-24b-instruct, precision: fp16, tp: 4}
 ---
 apiVersion: bench/v1alpha1
 kind: System

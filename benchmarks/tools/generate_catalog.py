@@ -69,6 +69,16 @@ SUITE_OF_ENDPOINT = {
 }
 
 
+def config_files(configs_dir: Path, bench_type: str) -> list[Path]:
+    """The files one bench type is declared in, in the order they are read."""
+    paths = [configs_dir / f"{bench_type}-tests.yaml"]
+    if bench_type == "serve":
+        paths.append(configs_dir / "multimodal-serve-tests.yaml")
+        # The long-context serving configs the parity work runs, one file per family.
+        paths += sorted((configs_dir / "serve_tests/decoder").glob("*.yaml"))
+    return [p for p in paths if p.is_file()]
+
+
 def load_runner():
     """run_vllm_benchmarks as a module, for its own `defaults` merge and TP lookup."""
     sys.path.insert(0, str(SCRIPTS))
@@ -330,14 +340,10 @@ def build(bench: str) -> dict[str, str]:
     random_name = random_dataset(shared)
 
     files: dict[str, str] = {}
+    claimed: dict[str, Path] = {}
     systems: dict[str, dict] = {}
     for bench_type in BENCH_TYPES:
-        paths = [CONFIGS / f"{bench_type}-tests.yaml"]
-        if bench_type == "serve":
-            paths.append(CONFIGS / "multimodal-serve-tests.yaml")
-        for path in paths:
-            if not path.is_file():
-                continue
+        for path in config_files(CONFIGS, bench_type):
             for config in runner._load_configs(path) or []:
                 if "tier" not in config:
                     print(
@@ -371,6 +377,13 @@ def build(bench: str) -> dict[str, str]:
                     else "decoder"
                 )
                 rel = f"{suite}/{config['test_name'].lower().replace('_', '-')}.yaml"
+                # One test name is one stored series, so two cannot share it.
+                if rel in files:
+                    raise SystemExit(
+                        f"{config['test_name']}: declared twice, in {claimed[rel].name} and"
+                        f" {path.name}; one test name is one stored series, so rename one"
+                    )
+                claimed[rel] = path
                 files[rel] = benchmark_file(config, bench_type, name, dataset, ingest)
 
     docs = [SCHEMA, BANNER]

@@ -38,18 +38,18 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generate_catalog  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 BENCH_TYPES = ("latency", "throughput", "serve")
 
 
 def config_test_names(configs_dir: Path) -> set[str]:
-    """Every `test_name` the CI configs define, as spelled there."""
+    """Every `test_name` the configs define, as spelled there."""
     names = set()
-    files = [configs_dir / f"{b}-tests.yaml" for b in BENCH_TYPES]
-    files.append(configs_dir / "multimodal-serve-tests.yaml")
+    files = [f for b in BENCH_TYPES for f in generate_catalog.config_files(configs_dir, b)]
     for path in files:
-        if not path.is_file():
-            continue
         raw = yaml.safe_load(path.read_text()) or {}
         tests = raw.get("tests") if isinstance(raw, dict) else raw
         for entry in tests or []:

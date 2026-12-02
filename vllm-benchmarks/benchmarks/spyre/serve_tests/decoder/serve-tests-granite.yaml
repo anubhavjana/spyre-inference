@@ -29,6 +29,7 @@ tests:
   # Granite 4.1 8B FP16 — text
   # ---------------------------------------------------------------------------
   - test_name: serve_granite41-8b_tp4_aiops
+    tier: extended
     server_parameters:
       model: ibm-granite/granite-4.1-8b
       tensor-parallel-size: 4
@@ -39,6 +40,7 @@ tests:
   # ---------------------------------------------------------------------------
   # Granite 4.1 8B FP8 — text
   # ---------------------------------------------------------------------------
+  # No tier: serve-tests.yaml already owns this name's stored series.
   - test_name: serve_granite41-8b-fp8_tp4_aiops
     server_parameters:
       model: ibm-granite/granite-4.1-8b-fp8
@@ -51,6 +53,7 @@ tests:
   # Granite 4.2 8B FP8 — text
   # ---------------------------------------------------------------------------
   - test_name: serve_granite42-8b-fp8_tp4_aiops
+    tier: extended
     server_parameters:
       model: ibm-granite/granite-4.2-8b-fp8
       tensor-parallel-size: 4
@@ -66,6 +69,7 @@ tests:
       model: ibm-granite/granite-vision-4.1-4b
       tensor-parallel-size: 4
       max-model-len: 32768
+      allowed-local-media-path: ${SPYRE_VISION_IMAGES_DATASET}
     parameters:
       dataset-path: ${SPYRE_VISION_DATASET}
       dataset-name: custom_image
