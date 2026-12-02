@@ -36,6 +36,28 @@ make bench-run BENCH_CASES=<name>           # one or two cases by name
 make bench-collect                          # gather the result JSON for the ingest
 ```
 
+## Compare two runs
+
+`bench-report` renders one HTML page from several **legs** — a leg being one build or
+environment the same cases ran on. Each cell is the chosen statistic over that leg's repeats,
+and each delta is against the baseline leg, coloured as the serving reports colour theirs.
+Hardware-free: it reads result JSON, so it runs anywhere the files are.
+
+```bash
+make bench-report BENCH_LEGS='main=bench/main pr1757=bench/pr1757' BENCH_BASELINE=main
+```
+
+| Variable | Means |
+|---|---|
+| `BENCH_LEGS` | space-separated `label=dir`; a dir holds `<case>.json`, flat or under `repeat-*/` |
+| `BENCH_BASELINE` | the leg the others are compared against (default: the first) |
+| `BENCH_STATISTIC` | `median` (default) or `mean` over a leg's repeats |
+| `BENCH_REPORT` | where to write the page (default `bench-results/report.html`) |
+
+Each case's section states how its numbers were measured, read from that case's `context:`
+block here — so the page carries its own method instead of a footnote. A result whose case
+this catalog does not declare is rendered with a warning that its method is unstated.
+
 | Selection | What it runs |
 |---|---|
 | `smoke` | one short case, one repeat, never ingested |
