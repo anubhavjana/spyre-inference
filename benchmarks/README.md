@@ -73,10 +73,14 @@ config — in a file with a `defaults:` block, your entry only spells out what d
 **3. Generate the catalog from it and check it:**
 
 ```bash
-make bench-generate      # writes benchmarks/<suite>/<name>.yaml, updates systems.yaml
-make bench-validate
+make bench-generate      # writes benchmarks/<suite>/<name>.yaml and its method facets, updates systems.yaml
+make bench-validate      # schemas, references, and whether every number's method is declared
 make bench-check-ids     # each case's identity vs the ingest's own derivation
 ```
+
+Those two are what keep the method out of a reader's head: `bench-generate` derives each case's
+metric context from the config, and `bench-validate` fails while a number carries none, so a report
+can state how it was measured from the data rather than a footnote.
 
 **4. Commit the config and the generated files together.** CI runs `make bench-check-catalog`,
 which fails if this directory is stale against the configs.
