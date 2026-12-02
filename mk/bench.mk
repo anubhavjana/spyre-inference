@@ -5,7 +5,7 @@
 # `bench-case` below -- so the runner's path is written down once, here.
 #   make bench-generate | bench-check-catalog | bench-validate | bench-list
 #        bench-explain CASE=... | bench-check-ids | bench-plan | bench-run | bench-collect
-#        bench-verdict | bench-smoke | bench-case CASE=...
+#        bench-verdict | bench-smoke | bench-report | bench-case CASE=...
 
 BENCH ?= spyre-bench
 BENCH_DIR ?= benchmarks
@@ -29,6 +29,10 @@ BENCH_ENVIRONMENT ?=
 BENCH_RESULTS_DIR ?= bench-results
 BENCH_NATIVE_DIR ?= $(BENCH_RESULTS_DIR)/native
 BENCH_PLAN_FILE ?= $(BENCH_RESULTS_DIR)/plan/plan.json
+BENCH_REPORT ?= $(BENCH_RESULTS_DIR)/report.html
+BENCH_LEGS ?=
+BENCH_BASELINE ?=
+BENCH_STATISTIC ?= median
 CASE ?=
 
 export BENCH_PURPOSE BENCH_ENVIRONMENT BENCH_SELECTION BENCH_CASES BENCH_TIER BENCH_SUITES \
@@ -71,7 +75,7 @@ _bench_if = if command -v $(firstword $(BENCH)) >/dev/null 2>&1 && $(BENCH) --he
 _bench_plan_cmd = $(BENCH) plan --catalog '$(BENCH_DIR)' $(_bench_central) --out '$(BENCH_PLAN_FILE)'
 
 .PHONY: bench-validate bench-list bench-explain bench-check-ids bench-plan bench-run bench-collect bench-generate bench-check-catalog bench-case \
-	bench-verdict bench-smoke
+	bench-verdict bench-smoke bench-report
 
 bench-validate: ## Validate benchmarks/ against the schemas, packs and cross-resource rules. Hardware-free.
 	@$(_bench_need_central)
@@ -92,6 +96,15 @@ bench-check-ids: ## Check every case's identity block against the ingest's own d
 
 bench-generate: ## Regenerate benchmarks/ from the configs in vllm-benchmarks/. Hardware-free.
 	@python3 $(BENCH_DIR)/tools/generate_catalog.py --bench '$(BENCH)'
+
+bench-report: ## Render one HTML comparison of several legs: make bench-report BENCH_LEGS='main=<dir> pr=<dir>' BENCH_BASELINE=main. Hardware-free.
+	@test -n "$(strip $(BENCH_LEGS))" || { \
+		echo "usage: make bench-report BENCH_LEGS='main=<dir> pr=<dir>' BENCH_BASELINE=main" >&2; \
+		exit 2; }
+	@python3 $(BENCH_DIR)/tools/report.py \
+		$(foreach leg,$(BENCH_LEGS),--leg '$(leg)') \
+		--baseline '$(or $(BENCH_BASELINE),$(firstword $(subst =, ,$(firstword $(BENCH_LEGS)))))' \
+		--statistic '$(BENCH_STATISTIC)' --out '$(BENCH_REPORT)'
 
 bench-check-catalog: ## Fail if benchmarks/ is stale against vllm-benchmarks/. Hardware-free.
 	@python3 $(BENCH_DIR)/tools/generate_catalog.py --bench '$(BENCH)' --check
