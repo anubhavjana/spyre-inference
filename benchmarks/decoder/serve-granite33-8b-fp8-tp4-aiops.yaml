@@ -15,6 +15,11 @@ spec:
     load: {executor: closed, concurrency: 4, requests: 50}
     inputs: [{name: prompts, dataset: trace-aiops}]
     sampling: {ignore_eos: true}
+  context:
+    length_mode: dataset
+    token_basis: tokenizer
+    ttft_def: send_to_first_token
+    itl_def: token_gap
   run:
     cache: warm
     command: [make, bench-case, "CASE={case}", "BENCH_TYPES=serve", "RESULTS_DIR={raw_repeat_dir}"]

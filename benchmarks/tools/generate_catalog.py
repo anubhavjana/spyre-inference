@@ -214,6 +214,26 @@ def _scalar(value) -> str:
     return f"'{text}'" if text.startswith("/") and ":" in text else text
 
 
+def context_block(config: dict, kind: str) -> list[str]:
+    """Facets the engine requires but cannot infer: how output lengths were set,
+    and which definition of TTFT, ITL and the token count applies."""
+    params = config.get("parameters") or {}
+    # A generated dataset sets its own lengths, so it outranks the inherited
+    # `custom-output-len: -1` that otherwise means "keep each trace record's length".
+    if str(params.get("dataset-name", "")).startswith("random"):
+        ratio = float(params.get("random-range-ratio", 0) or 0)
+        length_mode = "range_ratio" if ratio > 0 else "fixed"
+    elif kind == "serve" and int(params.get("custom-output-len", 0) or 0) < 0:
+        length_mode = "dataset"
+    else:
+        length_mode = "fixed"
+    facets = {"length_mode": length_mode, "token_basis": "tokenizer"}
+    if kind == "serve":
+        # An ITL is a gap between streamed chunks, which may carry many tokens.
+        facets |= {"ttft_def": "send_to_first_token", "itl_def": "token_gap"}
+    return ["  context:"] + [f"    {k}: {v}" for k, v in facets.items()]
+
+
 def workload_block(config: dict, kind: str, dataset: str | None) -> list[str]:
     params = config.get("parameters") or {}
     lines = ["  workload:", f"    type: llm/{kind}"]
@@ -304,6 +324,7 @@ def benchmark_file(config: dict, kind: str, system: str, dataset: str | None, in
         # `off` only until a producer reads BENCH_PROFILE_LEVEL; bare `off` is a YAML 1.1 boolean.
         '  profile: {supported: ["off"], default: "off"}',
         *workload_block(config, kind, dataset),
+        *context_block(config, kind),
         "  run:",
         "    cache: warm",
         # No `repeats`: the planner then takes max(min_repeats) of the metrics this case reports,

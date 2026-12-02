@@ -97,6 +97,7 @@ You do not restate any of this in the catalog:
 | endpoint, requests, concurrency, shapes | the config's `parameters` |
 | dataset | the config's `dataset-path` variable |
 | identity | the test name, parsed by the ingest's own code |
+| metric context (`length_mode`, `ttft_def`, `itl_def`, `token_basis`) | the config's dataset and length flags, and how `vllm bench serve` defines each number |
 
 ## Two things to know
 
