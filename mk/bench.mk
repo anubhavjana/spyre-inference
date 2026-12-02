@@ -104,7 +104,7 @@ bench-report: ## Render one HTML comparison of several legs: make bench-report B
 	@python3 $(BENCH_DIR)/tools/report.py \
 		$(foreach leg,$(BENCH_LEGS),--leg '$(leg)') \
 		--baseline '$(or $(BENCH_BASELINE),$(firstword $(subst =, ,$(firstword $(BENCH_LEGS)))))' \
-		--statistic '$(BENCH_STATISTIC)' --out '$(BENCH_REPORT)'
+		--statistic '$(BENCH_STATISTIC)' --catalog '$(BENCH_DIR)' --out '$(BENCH_REPORT)'
 
 bench-check-catalog: ## Fail if benchmarks/ is stale against vllm-benchmarks/. Hardware-free.
 	@python3 $(BENCH_DIR)/tools/generate_catalog.py --bench '$(BENCH)' --check

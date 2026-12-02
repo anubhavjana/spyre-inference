@@ -134,10 +134,10 @@ def metric_rows(legs: dict[str, dict[str, list[dict]]], case: str) -> list:
     return [r for r in rows if isinstance(r, str) or r[0] in keys]
 
 
-def case_method(case: str) -> dict:
+def case_method(case: str, catalog: Path) -> dict:
     """How the catalog says this case's numbers were measured, if it declares the case."""
     stem = case.replace("_", "-").lower()
-    for path in CATALOG.glob(f"*/{stem}.yaml"):
+    for path in catalog.glob(f"*/{stem}.yaml"):
         spec = (yaml.safe_load(path.read_text()) or {}).get("spec") or {}
         context = spec.get("context") or {}
         load = (spec.get("workload") or {}).get("load") or {}
@@ -211,7 +211,7 @@ def render(args, legs: dict[str, dict[str, list[dict]]], cases: list[str]) -> st
         "Orange: 2–10% worse. Red: more than 10% worse.</p>",
     ]
     for case in cases:
-        method = case_method(case)
+        method = case_method(case, args.catalog)
         out.append(f"<h2>{html.escape(case)}</h2>")
         if method:
             spelt = ", ".join(f"{k} <b>{html.escape(str(v))}</b>" for k, v in method.items() if v)
@@ -272,6 +272,12 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--title", default="Spyre benchmark comparison")
     ap.add_argument("--statistic", choices=("median", "mean"), default="median")
+    ap.add_argument(
+        "--catalog",
+        type=Path,
+        default=CATALOG,
+        help="catalog whose cases declare how each number was measured",
+    )
     a = ap.parse_args()
 
     legs: dict[str, dict[str, list[dict]]] = {}

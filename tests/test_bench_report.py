@@ -157,8 +157,7 @@ def test_a_file_that_is_not_a_benchmark_result_is_skipped(tmp_path):
 # ── the document ──
 
 
-def _render(tmp_path, monkeypatch, catalog: Path, statistic: str = "median") -> str:
-    monkeypatch.setattr(report, "CATALOG", catalog)
+def _render(tmp_path, catalog: Path, statistic: str = "median") -> str:
     legs = {
         "main": report.read_leg(_leg(tmp_path / "main", _result(), _result())),
         "pr": report.read_leg(
@@ -169,32 +168,32 @@ def _render(tmp_path, monkeypatch, catalog: Path, statistic: str = "median") -> 
             )
         ),
     }
-    args = Namespace(baseline="main", title="t", statistic=statistic)
+    args = Namespace(baseline="main", title="t", statistic=statistic, catalog=catalog)
     return report.render(args, legs, [CASE])
 
 
-def test_the_method_line_states_the_declared_facets(tmp_path, monkeypatch):
+def test_the_method_line_states_the_declared_facets(tmp_path):
     catalog = _catalog(tmp_path, length_mode="dataset", itl_def="token_gap")
 
-    out = _render(tmp_path, monkeypatch, catalog)
+    out = _render(tmp_path, catalog)
 
     assert "length_mode <b>dataset</b>" in out
     assert "itl_def <b>token_gap</b>" in out
     assert "concurrency <b>4</b>" in out
 
 
-def test_an_undeclared_case_says_its_method_is_unstated(tmp_path, monkeypatch):
+def test_an_undeclared_case_says_its_method_is_unstated(tmp_path):
     empty = tmp_path / "empty"
     empty.mkdir()
 
-    out = _render(tmp_path, monkeypatch, empty)
+    out = _render(tmp_path, empty)
 
     assert "method is unstated" in out or "unstated" in out
     assert "length_mode" not in out
 
 
-def test_the_table_carries_the_baseline_the_target_and_the_delta(tmp_path, monkeypatch):
-    out = _render(tmp_path, monkeypatch, _catalog(tmp_path))
+def test_the_table_carries_the_baseline_the_target_and_the_delta(tmp_path):
+    out = _render(tmp_path, _catalog(tmp_path))
 
     assert "<th>main</th>" in out and "<th>pr</th>" in out
     assert "+20.0%" in out and "d-good" in out
@@ -203,7 +202,7 @@ def test_the_table_carries_the_baseline_the_target_and_the_delta(tmp_path, monke
     assert "main: 2 repeat(s)" in out and "pr: 2 repeat(s)" in out
 
 
-def test_the_statistic_named_in_the_prose_is_the_one_used(tmp_path, monkeypatch):
-    out = _render(tmp_path, monkeypatch, _catalog(tmp_path), statistic="mean")
+def test_the_statistic_named_in_the_prose_is_the_one_used(tmp_path):
+    out = _render(tmp_path, _catalog(tmp_path), statistic="mean")
 
     assert "mean of a leg" in out
