@@ -6,7 +6,7 @@ metadata: {name: serve-llama31-8b-tp4-aiops, owner: spyre-inference}
 spec:
   type: perf
   level: service
-  tier: extended
+  tier: ondemand
   system: llama-3.1-8b-instruct-tp4
   profile: {supported: ["off"], default: "off"}
   workload:

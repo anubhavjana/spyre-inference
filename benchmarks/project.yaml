@@ -11,7 +11,9 @@ spec:
   default_environment: spyre-1card
   visibility: public
   groupings:
-    - {name: tier, ordered: true, cardinality: one, values: [sanity, core, extended]}
+    # `ondemand` is ordered last, so `at_most: extended` keeps its membership and the long
+    # TP4 comparisons are reached by name instead of by a scheduled sweep.
+    - {name: tier, ordered: true, cardinality: one, values: [sanity, core, extended, ondemand]}
     - {name: suite, ordered: false, cardinality: many}
   # A one-card and a four-card run of the same benchmark are different series, not noise in one.
   series_labels: [env.label.device.count]
@@ -54,24 +56,12 @@ spec:
 ---
 apiVersion: bench/v1alpha1
 kind: Selection
-metadata: {name: weekly-full, description: "every declared case, including the quantized, MoE, pooling and image ones"}
+metadata: {name: weekly-full, description: "every scheduled case up to tier extended: the quantized, MoE, pooling and image ones"}
 spec:
   selector: {types: [perf], groupings: {tier: {at_most: extended}}}
 ---
-# Named, not selected: nothing separates this shape from the other extended cases.
 apiVersion: bench/v1alpha1
 kind: Selection
-metadata: {name: parity-serving, description: "the long-context TP4 serving cases the parity work replays"}
+metadata: {name: parity-serving, description: "every on-demand case: the long-context TP4 serving comparisons"}
 spec:
-  cases:
-    - serve_granite41-8b_tp4_aiops
-    - serve_granite42-8b-fp8_tp4_aiops
-    - serve_llama31-8b_tp4_aiops
-    - serve_ministral3-14b_tp4_aiops
-    - serve_ministral3-14b_tp4_vision
-    - serve_mistral-small32-24b_tp4_aiops
-    - serve_mistral-small32-24b_tp4_vision
-    - serve_gemma4-26b-a4b_tp4_aiops
-    - serve_gemma4-26b-a4b_tp4_vision
-    - serve_gemma4-26b-a4b-it_tp4_aiops
-    - serve_gemma4-26b-a4b-it_tp4_vision
+  selector: {types: [perf], groupings: {tier: {eq: ondemand}}}

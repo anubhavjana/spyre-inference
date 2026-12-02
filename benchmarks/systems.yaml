@@ -67,6 +67,11 @@ spec: {type: llm/vllm, backend: spyre, token: granite42-8b-fp8, model: granite-4
 ---
 apiVersion: bench/v1alpha1
 kind: System
+metadata: {name: granite-4.2-8b-tp4}
+spec: {type: llm/vllm, backend: spyre, token: granite42-8b, model: granite-4.2-8b, precision: fp16, tp: 4}
+---
+apiVersion: bench/v1alpha1
+kind: System
 metadata: {name: granite-embedding-125m-english-tp1}
 spec: {type: llm/vllm, backend: spyre, token: granite-embedding-125m-english, model: granite-embedding-125m-english, precision: fp16, tp: 1}
 ---

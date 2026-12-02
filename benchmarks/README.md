@@ -41,7 +41,8 @@ make bench-collect                          # gather the result JSON for the ing
 | `smoke` | one short case, one repeat, never ingested |
 | `nightly-f1` | decoder suite, tier `core` and below |
 | `perf-core` | every suite, tier `core` and below |
-| `weekly-full` | every declared case |
+| `weekly-full` | every scheduled case, tier `extended` and below |
+| `parity-serving` | the long-context TP4 comparisons, tier `ondemand` |
 
 ## Add a benchmark
 
@@ -55,9 +56,11 @@ make bench-collect                          # gather the result JSON for the ing
 | `serve-tests.yaml` | `vllm bench serve` |
 | `multimodal-serve-tests.yaml` | `vllm bench serve`, images and text |
 
-**2. Give it a `test_name:` and a `tier:`** — `sanity`, `core` or `extended`. The tier is the only
-field the catalog adds; the Selections above pick on it. Everything else is ordinary benchmark
-config — in a file with a `defaults:` block, your entry only spells out what differs:
+**2. Give it a `test_name:` and a `tier:`** — `sanity`, `core`, `extended` or `ondemand`. The tier
+is the only field the catalog adds; the Selections above pick on it. `ondemand` is last in the
+order, so those cases are reached by name and never swept into a scheduled run — that is where a
+long TP4 comparison belongs. Everything else is ordinary benchmark config — in a file with a
+`defaults:` block, your entry only spells out what differs:
 
 ```yaml
 - test_name: serve_granite33-8b_tp1_cics

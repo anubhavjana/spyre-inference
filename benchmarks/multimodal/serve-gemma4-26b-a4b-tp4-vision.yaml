@@ -6,7 +6,7 @@ metadata: {name: serve-gemma4-26b-a4b-tp4-vision, owner: spyre-inference}
 spec:
   type: perf
   level: service
-  tier: extended
+  tier: ondemand
   system: gemma-4-26b-a4b-tp4
   profile: {supported: ["off"], default: "off"}
   workload:

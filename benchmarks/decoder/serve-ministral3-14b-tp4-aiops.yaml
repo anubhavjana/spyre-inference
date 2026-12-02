@@ -6,7 +6,7 @@ metadata: {name: serve-ministral3-14b-tp4-aiops, owner: spyre-inference}
 spec:
   type: perf
   level: service
-  tier: extended
+  tier: ondemand
   system: ministral-3-14b-instruct-bf16-tp4
   profile: {supported: ["off"], default: "off"}
   workload:

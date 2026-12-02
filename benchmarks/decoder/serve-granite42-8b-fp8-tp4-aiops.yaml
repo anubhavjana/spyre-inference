@@ -6,7 +6,7 @@ metadata: {name: serve-granite42-8b-fp8-tp4-aiops, owner: spyre-inference}
 spec:
   type: perf
   level: service
-  tier: extended
+  tier: ondemand
   system: granite-4.2-8b-fp8-tp4
   profile: {supported: ["off"], default: "off"}
   workload:
