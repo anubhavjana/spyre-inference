@@ -29,7 +29,7 @@ tests:
   # Ministral 3 14B Instruct — text
   # ---------------------------------------------------------------------------
   - test_name: serve_ministral3-14b_tp4_aiops
-    tier: extended
+    tier: ondemand
     server_parameters:
       model: mistralai/Ministral-3-14B-Instruct-2512-BF16
       tensor-parallel-size: 4
@@ -41,7 +41,7 @@ tests:
   # Ministral 3 14B Instruct — vision
   # ---------------------------------------------------------------------------
   - test_name: serve_ministral3-14b_tp4_vision
-    tier: extended
+    tier: ondemand
     server_parameters:
       model: mistralai/Ministral-3-14B-Instruct-2512-BF16
       tensor-parallel-size: 4
@@ -60,7 +60,7 @@ tests:
   # Mistral Small 3.2 24B Instruct — text
   # ---------------------------------------------------------------------------
   - test_name: serve_mistral-small32-24b_tp4_aiops
-    tier: extended
+    tier: ondemand
     server_parameters:
       model: mistralai/Mistral-Small-3.2-24B-Instruct-2506
       tensor-parallel-size: 4
@@ -72,7 +72,7 @@ tests:
   # Mistral Small 3.2 24B Instruct — vision
   # ---------------------------------------------------------------------------
   - test_name: serve_mistral-small32-24b_tp4_vision
-    tier: extended
+    tier: ondemand
     server_parameters:
       model: mistralai/Mistral-Small-3.2-24B-Instruct-2506
       tensor-parallel-size: 4

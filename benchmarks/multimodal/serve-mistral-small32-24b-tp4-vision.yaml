@@ -6,7 +6,7 @@ metadata: {name: serve-mistral-small32-24b-tp4-vision, owner: spyre-inference}
 spec:
   type: perf
   level: service
-  tier: extended
+  tier: ondemand
   system: mistral-small-3.2-24b-instruct-tp4
   profile: {supported: ["off"], default: "off"}
   workload:
